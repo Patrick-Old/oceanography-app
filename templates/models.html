@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}CMIP5 Models{% endblock %}
+
+{% block content %}
+<h1>CMIP5 Climate Model Comparison</h1>
+
+<section class="intro">
+    <p>
+        Explore data from 21 Coupled Model Intercomparison Project Phase 5 (CMIP5) climate models.
+        Historical simulations (1950-2005) show substantial variations in upper ocean stratification.
+    </p>
+</section>
+
+<section class="model-selector">
+    <h2>Select Model</h2>
+    <select id="model-select" onchange="loadModel()">
+        <option value="WOA">WOA (Observations)</option>
+        <option value="NCC">NCC - Weak Stratification</option>
+        <option value="BNU">BNU - Strong Halocline</option>
+        <option value="MOHC">MOHC - Compensating Biases</option>
+        {% for model in models %}
+        {% if model not in ['WOA', 'NCC', 'BNU', 'MOHC'] %}
+        <option value="{{ model }}">{{ model }}</option>
+        {% endif %}
+        {% endfor %}
+    </select>
+</section>
+
+<section class="model-info">
+    <div id="model-details">
+        <p>Select a model to view details</p>
+    </div>
+</section>
+
+<section class="comparison-plots">
+    <div class="plot-row">
+        <div class="plot-container">
+            <h3>Subarctic Region</h3>
+            <div id="plot-subarctic-profiles"></div>
+        </div>
+
+        <div class="plot-container">
+            <h3>Subtropical Region</h3>
+            <div id="plot-subtropical-profiles"></div>
+        </div>
+    </div>
+
+    <div class="plot-row">
+        <div class="plot-container">
+            <h3>Buoyancy Frequency - Subarctic</h3>
+            <div id="plot-subarctic-buoyancy"></div>
+        </div>
+
+        <div class="plot-container">
+            <h3>Buoyancy Frequency - Subtropical</h3>
+            <div id="plot-subtropical-buoyancy"></div>
+        </div>
+    </div>
+</section>
+
+<section class="mld-comparison">
+    <h2>Mixed Layer Depth Comparison</h2>
+    <div id="mld-table"></div>
+</section>
+
+<section class="model-descriptions">
+    <h2>Featured Models</h2>
+
+    <div class="model-card">
+        <h3>NCC Model - Weak Stratification</h3>
+        <p>
+            This model completely lacks a shallow halocline in the subarctic region, resulting in
+            overly weak stratification. PWP-predicted winter mixing reaches ~250m, nearly 3 times
+            the observed value (~93m). This overventilation impacts oxygen levels and contributes
+            to a more confined tropical oxygen minimum zone than observed.
+        </p>
+    </div>
+
+    <div class="model-card">
+        <h3>BNU Model - Strong Halocline</h3>
+        <p>
+            Features an overly strong subarctic halocline in the upper 100m due to widespread
+            surface fresh bias. Stratification is so strong that salinity (rather than temperature)
+            plays the dominant role. PWP-predicted MLD is only ~55m, much shallower than observed.
+        </p>
+    </div>
+
+    <div class="model-card">
+        <h3>MOHC Model - Compensating Biases</h3>
+        <p>
+            Shows compensating stratification biases: weak above 75m, strong below. The fresh bias
+            is deep-reaching, creating complex vertical structure. Despite significant biases,
+            PWP-MLD (~114m) is relatively close to observations due to compensation effects.
+        </p>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let currentModel = 'WOA';
+let modelCache = {};
+
+async function loadModel() {
+    const modelName = document.getElementById('model-select').value;
+    currentModel = modelName;
+
+    // Check cache
+    if (!modelCache[modelName]) {
+        try {
+            const response = await fetch(`/api/models/${modelName}`);
+            modelCache[modelName] = await response.json();
+        } catch (error) {
+            console.error('Error loading model:', error);
+            return;
+        }
+    }
+
+    const data = modelCache[modelName];
+    displayModelData(data);
+}
+
+function displayModelData(data) {
+    // Display model info
+    let infoHTML = `<h3>${data.model}</h3>`;
+
+    if (data.regions.subarctic) {
+        infoHTML += `
+            <div class="region-stats">
+                <h4>Subarctic</h4>
+                <p>PWP-MLD: ${data.regions.subarctic.pwp_mld} m</p>
+                <p>March MLD: ${data.regions.subarctic.march_mld} m</p>
+            </div>
+        `;
+    }
+
+    if (data.regions.subtropical) {
+        infoHTML += `
+            <div class="region-stats">
+                <h4>Subtropical</h4>
+                <p>PWP-MLD: ${data.regions.subtropical.pwp_mld} m</p>
+                <p>March MLD: ${data.regions.subtropical.march_mld} m</p>
+            </div>
+        `;
+    }
+
+    document.getElementById('model-details').innerHTML = infoHTML;
+
+    // Plot profiles
+    plotRegionalProfiles(data);
+
+    // Update MLD table
+    updateMLDTable(data);
+}
+
+function plotRegionalProfiles(data) {
+    // Subarctic salinity and temperature
+    if (data.regions.subarctic) {
+        const region = data.regions.subarctic;
+
+        const salTrace = {
+            x: region.salinity,
+            y: [6, 12, 25, 50, 75, 100, 125, 150, 175, 200, 250],
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Salinity',
+            line: { color: 'blue' }
+        };
+
+        const tempTrace = {
+            x: region.temperature,
+            y: [6, 12, 25, 50, 75, 100, 125, 150, 175, 200, 250],
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Temperature',
+            yaxis: 'y2',
+            line: { color: 'red' }
+        };
+
+        const layout = {
+            xaxis: { title: 'Salinity (psu)' },
+            yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+            xaxis2: { title: 'Temperature (°C)', overlaying: 'x', side: 'top' },
+            yaxis2: { overlaying: 'y', autorange: 'reversed', showgrid: false },
+            showlegend: true,
+            margin: { l: 60, r: 60, t: 60, b: 60 }
+        };
+
+        Plotly.newPlot('plot-subarctic-profiles', [salTrace, tempTrace], layout);
+
+        // Buoyancy frequency
+        const buoyTrace = {
+            x: region.buoyancy_frequency,
+            y: region.buoyancy_depths,
+            type: 'scatter',
+            mode: 'lines+markers',
+            line: { color: 'green', width: 2 }
+        };
+
+        const buoyLayout = {
+            xaxis: { title: 'N (s⁻¹)' },
+            yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+            margin: { l: 60, r: 30, t: 30, b: 60 }
+        };
+
+        Plotly.newPlot('plot-subarctic-buoyancy', [buoyTrace], buoyLayout);
+    }
+
+    // Subtropical
+    if (data.regions.subtropical) {
+        const region = data.regions.subtropical;
+
+        const salTrace = {
+            x: region.salinity,
+            y: [6, 12, 25, 50, 75, 100, 125, 150, 175, 200, 250],
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Salinity',
+            line: { color: 'blue' }
+        };
+
+        const tempTrace = {
+            x: region.temperature,
+            y: [6, 12, 25, 50, 75, 100, 125, 150, 175, 200, 250],
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Temperature',
+            yaxis: 'y2',
+            line: { color: 'red' }
+        };
+
+        const layout = {
+            xaxis: { title: 'Salinity (psu)' },
+            yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+            xaxis2: { title: 'Temperature (°C)', overlaying: 'x', side: 'top' },
+            yaxis2: { overlaying: 'y', autorange: 'reversed', showgrid: false },
+            showlegend: true,
+            margin: { l: 60, r: 60, t: 60, b: 60 }
+        };
+
+        Plotly.newPlot('plot-subtropical-profiles', [salTrace, tempTrace], layout);
+
+        // Buoyancy frequency
+        const buoyTrace = {
+            x: region.buoyancy_frequency,
+            y: region.buoyancy_depths,
+            type: 'scatter',
+            mode: 'lines+markers',
+            line: { color: 'green', width: 2 }
+        };
+
+        const buoyLayout = {
+            xaxis: { title: 'N (s⁻¹)' },
+            yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+            margin: { l: 60, r: 30, t: 30, b: 60 }
+        };
+
+        Plotly.newPlot('plot-subtropical-buoyancy', [buoyTrace], buoyLayout);
+    }
+}
+
+function updateMLDTable(data) {
+    let tableHTML = '<table><thead><tr><th>Region</th><th>PWP-MLD (m)</th><th>March MLD (m)</th></tr></thead><tbody>';
+
+    if (data.regions.subarctic) {
+        tableHTML += `
+            <tr>
+                <td>Subarctic</td>
+                <td>${data.regions.subarctic.pwp_mld}</td>
+                <td>${data.regions.subarctic.march_mld}</td>
+            </tr>
+        `;
+    }
+
+    if (data.regions.subtropical) {
+        tableHTML += `
+            <tr>
+                <td>Subtropical</td>
+                <td>${data.regions.subtropical.pwp_mld}</td>
+                <td>${data.regions.subtropical.march_mld}</td>
+            </tr>
+        `;
+    }
+
+    tableHTML += '</tbody></table>';
+    document.getElementById('mld-table').innerHTML = tableHTML;
+}
+
+// Load WOA by default
+window.onload = () => loadModel();
+</script>
+{% endblock %}

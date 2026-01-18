@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Data Sources{% endblock %}
+
+{% block content %}
+<h1>Data Sources and References</h1>
+
+<section class="data-source">
+    <h2>{{ sources.WOA.name }}</h2>
+    <div class="info-box">
+        <p><strong>Period:</strong> {{ sources.WOA.period }}</p>
+        <p><strong>Resolution:</strong> {{ sources.WOA.resolution }}</p>
+        <p><strong>Variables:</strong> {{ sources.WOA.variables|join(', ') }}</p>
+        <p><strong>URL:</strong> <a href="https://www.nodc.noaa.gov/OC5/woa13/" target="_blank">
+            https://www.nodc.noaa.gov/OC5/woa13/</a></p>
+        <p><strong>Description:</strong> Monthly climatology providing gridded subsurface ocean
+        temperature and salinity fields based on quality-controlled in situ observations.</p>
+    </div>
+</section>
+
+<section class="data-source">
+    <h2>{{ sources.OAFlux.name }}</h2>
+    <div class="info-box">
+        <p><strong>Period:</strong> {{ sources.OAFlux.period }}</p>
+        <p><strong>Variables:</strong> {{ sources.OAFlux.variables|join(', ') }}</p>
+        <p><strong>URL:</strong> <a href="https://rda.ucar.edu/datasets/ds260.1/" target="_blank">
+            https://rda.ucar.edu/datasets/ds260.1/</a></p>
+        <p><strong>Description:</strong> Objectively analyzed air-sea fluxes combining satellite
+        and reanalysis data. Provides daily atmospheric forcing fields for PWP model simulations.</p>
+        <p><strong>Reference:</strong> Yu, L., Jin, X., & Weller, R. A. (2008). Woods Hole
+        Oceanographic Institution OAFlux Project Technical Report OA-2008-01.</p>
+    </div>
+</section>
+
+<section class="data-source">
+    <h2>{{ sources.CMIP5.name }}</h2>
+    <div class="info-box">
+        <p><strong>Period:</strong> {{ sources.CMIP5.period }}</p>
+        <p><strong>Experiment:</strong> {{ sources.CMIP5.experiment }}</p>
+        <p><strong>Number of Models:</strong> {{ sources.CMIP5.models }}</p>
+        <p><strong>URL:</strong> <a href="https://esgf-node.llnl.gov/projects/cmip5/" target="_blank">
+            https://esgf-node.llnl.gov/projects/cmip5/</a></p>
+        <p><strong>Description:</strong> Multi-model ensemble of coupled climate simulations
+        coordinated by the World Climate Research Programme (WCRP).</p>
+    </div>
+
+    <h3>CMIP5 Models Used in This Study</h3>
+    <div class="model-list">
+        <ul>
+            <li>BCC - Beijing Climate Center</li>
+            <li>BNU - Beijing Normal University</li>
+            <li>CCCMA - Canadian Centre for Climate Modelling and Analysis</li>
+            <li>CMCC - Centro Euro-Mediterraneo per i Cambiamenti Climatici</li>
+            <li>CNRM-CERFACS - Centre National de Recherches Météorologiques</li>
+            <li>CSIRO-BOM - Commonwealth Scientific and Industrial Research Organisation</li>
+            <li>CSIRO-QCCCE - CSIRO Queensland Climate Change Centre of Excellence</li>
+            <li>FIO - First Institute of Oceanography</li>
+            <li>ICHEC - Irish Centre for High-End Computing</li>
+            <li>IPSL - Institut Pierre-Simon Laplace</li>
+            <li>LASG-CESS - Institute of Atmospheric Physics, Chinese Academy of Sciences</li>
+            <li>MIROC - Japan Agency for Marine-Earth Science and Technology</li>
+            <li>MOHC - Met Office Hadley Centre</li>
+            <li>MPI-M - Max Planck Institute for Meteorology</li>
+            <li>MRI - Meteorological Research Institute</li>
+            <li>NASA-GISS - NASA Goddard Institute for Space Studies</li>
+            <li>NCAR - National Center for Atmospheric Research</li>
+            <li>NCC - Norwegian Climate Centre</li>
+            <li>NIMR-KMA - National Institute of Meteorological Research, Korea</li>
+            <li>NOAA-GFDL - NOAA Geophysical Fluid Dynamics Laboratory</li>
+            <li>NSF-DOE-NCAR - National Science Foundation/Department of Energy/NCAR</li>
+        </ul>
+    </div>
+</section>
+
+<section class="references">
+    <h2>Key References</h2>
+
+    <div class="reference-list">
+        <div class="reference-item">
+            <p><strong>Original Paper:</strong></p>
+            <p>Old, P., Hautala, S. L., & Thompson, L. (2019). Differences in eastern North Pacific
+            stratification and their potential impact on the depth of winter mixing in CMIP5 models.
+            <em>Geophysical Research Letters, 46</em>, 12,136-12,145.
+            <a href="https://doi.org/10.1029/2019GL084316" target="_blank">
+                https://doi.org/10.1029/2019GL084316</a></p>
+        </div>
+
+        <div class="reference-item">
+            <p><strong>PWP Model:</strong></p>
+            <p>Price, J. F., Weller, R. A., & Pinkel, R. (1986). Diurnal cycling: Observations and
+            models of the upper ocean response to diurnal heating, cooling, and wind mixing.
+            <em>Journal of Geophysical Research, 91</em>(C7), 8411-8427.
+            <a href="https://doi.org/10.1029/JC091iC07p08411" target="_blank">
+                https://doi.org/10.1029/JC091iC07p08411</a></p>
+        </div>
+
+        <div class="reference-item">
+            <p><strong>Wind Stress Formulation:</strong></p>
+            <p>Large, W. G., & Pond, S. (1981). Open ocean momentum flux measurements in moderate
+            to strong winds. <em>Journal of Physical Oceanography, 11</em>, 324-336.</p>
+        </div>
+
+        <div class="reference-item">
+            <p><strong>Mixing Theory (Buoyancy-driven):</strong></p>
+            <p>Turner, J. S. (1969). Buoyant plumes and thermals.
+            <em>Annual Review of Fluid Mechanics, 1</em>, 29-44.</p>
+        </div>
+
+        <div class="reference-item">
+            <p><strong>Mixing Theory (Shear-driven):</strong></p>
+            <p>Manucharyan, G. E., & Caulfield, C. P. (2015). Entrainment and mixed layer dynamics
+            of a surface-stress-driven stratified fluid. <em>Journal of Fluid Mechanics, 765</em>,
+            653-667. <a href="https://doi.org/10.1017/jfm.2015.5" target="_blank">
+                https://doi.org/10.1017/jfm.2015.5</a></p>
+        </div>
+
+        <div class="reference-item">
+            <p><strong>Subduction/Obduction:</strong></p>
+            <p>Qiu, B., & Huang, R. X. (1995). Ventilation of the North Atlantic and the North
+            Pacific: Subduction versus obduction. <em>Journal of Physical Oceanography, 25</em>,
+            2374-2390.</p>
+        </div>
+
+        <div class="reference-item">
+            <p><strong>Climate Change Impacts:</strong></p>
+            <p>Capotondi, A., Alexander, M. A., Bond, N. A., Curchitser, E. N., & Scott, J. D. (2012).
+            Enhanced upper ocean stratification with climate change in the CMIP3 models.
+            <em>Journal of Geophysical Research, 117</em>, C04031.
+            <a href="https://doi.org/10.1029/2011JC007409" target="_blank">
+                https://doi.org/10.1029/2011JC007409</a></p>
+        </div>
+    </div>
+</section>
+
+<section class="software">
+    <h2>Software and Tools</h2>
+
+    <div class="info-box">
+        <h3>This Web Application</h3>
+        <p><strong>Framework:</strong> Flask (Python)</p>
+        <p><strong>Visualization:</strong> Plotly.js</p>
+        <p><strong>Oceanographic Calculations:</strong> seawater Python package (EOS-80)</p>
+        <p><strong>Scientific Computing:</strong> NumPy, SciPy, Pandas</p>
+    </div>
+
+    <div class="info-box">
+        <h3>Python Packages</h3>
+        <ul>
+            <li><strong>seawater:</strong> Equation of state calculations, density, buoyancy frequency</li>
+            <li><strong>numpy:</strong> Array operations and numerical computations</li>
+            <li><strong>matplotlib:</strong> Static plotting (backend)</li>
+            <li><strong>pandas:</strong> Data manipulation and analysis</li>
+            <li><strong>scipy:</strong> Scientific computing utilities</li>
+        </ul>
+    </div>
+</section>
+
+<section class="acknowledgments">
+    <h2>Acknowledgments</h2>
+
+    <div class="info-box">
+        <p>
+            This work acknowledges the World Climate Research Program's Working Group on Coupled
+            Modelling and thanks the climate modeling groups for making their model output available.
+        </p>
+        <p>
+            Data sources include NOAA's National Centers for Environmental Information (WOA),
+            the Centre for Environmental Data Analysis (CMIP5), and the NCAR/UCAR Research
+            Data Archive (OAFlux).
+        </p>
+        <p>
+            Original research funded by Washington Sea Grant via NASA Space Grant Consortium
+            and National Science Foundation (OCE-1433535, NNX17AH56G).
+        </p>
+    </div>
+</section>
+
+{% endblock %}

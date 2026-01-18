@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Home - North Pacific Stratification{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Differences in Eastern North Pacific Stratification</h1>
+    <h2>Impact on Winter Mixing Depth in CMIP5 Models</h2>
+    <p class="authors">P. Old, S. L. Hautala, and L. Thompson</p>
+    <p class="affiliation">School of Oceanography, University of Washington, Seattle, WA, USA</p>
+</div>
+
+<section class="abstract">
+    <h2>Abstract</h2>
+    <p>
+        Upper ocean stratification is known to play an important role in the seasonal evolution of the
+        ocean mixed layer depth. This study examines biases in climatological upper ocean stratification
+        in the Coupled Model Intercomparison Project version 5 historical simulations in the North Pacific.
+        To quantify the potential impact of these stratification differences on the depth of winter mixing
+        in two regions (the eastern subarctic and subtropical gyres), regionally averaged August
+        stratification profiles were advanced to March using common atmospheric forcing fields and a
+        single-column mixed layer model. This approach is supported by correlation between the climate
+        models' March mixed layer depth fields and those predicted by the one-dimensional model.
+        Substantial observation/model and model/model differences in predicted winter mixed layer depth
+        have broad implications for how the climate models regulate the ocean-atmosphere interactions
+        that set thermocline water properties and impact nutrient supply to the upper ocean.
+    </p>
+</section>
+
+<section class="key-points">
+    <h2>Key Points</h2>
+    <ul>
+        <li>CMIP5 models differ substantially in upper ocean stratification in the North Pacific, compared to each other and to observations</li>
+        <li>Stratification differences likely lead to significantly different winter mixing depths, with broad implications</li>
+        <li>Stratification is a useful metric for model validation and intermodel comparison</li>
+    </ul>
+</section>
+
+<section class="plain-language">
+    <h2>Plain Language Summary</h2>
+    <p>
+        During the winter, stronger winds and cooling air temperatures cause mixing that leads to near
+        uniform values of temperature and salinity, and therefore density, in the upper ocean. The depth
+        of this winter mixing is key to understanding the influence of surface ocean conditions on
+        subsurface ocean properties. This study compares observations to a suite of computer climate
+        simulations in two northeastern Pacific regions to see how differences in upper ocean vertical
+        density structure relative to observations ("stratification biases") are linked to differences
+        in the depth of winter mixing. Although as a whole the group of models agrees well with
+        observations, some models have substantial stratification biases in these regions. These results
+        have broad implications for the physics, chemistry, and biology of both surface and subsurface
+        model oceans.
+    </p>
+</section>
+
+<section class="features">
+    <h2>Explore the Data</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <h3>Regional Analysis</h3>
+            <p>Compare subarctic and subtropical gyre characteristics</p>
+            <a href="{{ url_for('regions') }}" class="btn">View Regions</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>Stratification Profiles</h3>
+            <p>Visualize buoyancy frequency and density profiles</p>
+            <a href="{{ url_for('stratification') }}" class="btn">View Stratification</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>CMIP5 Models</h3>
+            <p>Explore 21 climate model simulations</p>
+            <a href="{{ url_for('models') }}" class="btn">View Models</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>PWP Simulator</h3>
+            <p>Run Price-Weller-Pinkel mixed layer model</p>
+            <a href="{{ url_for('pwp_simulator') }}" class="btn">Run Simulator</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>Model Comparison</h3>
+            <p>Compare predicted vs. observed MLD</p>
+            <a href="{{ url_for('comparison') }}" class="btn">View Comparison</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>Methodology</h3>
+            <p>Learn about the research methods</p>
+            <a href="{{ url_for('methodology') }}" class="btn">Read More</a>
+        </div>
+    </div>
+</section>
+
+<section class="study-regions">
+    <h2>Study Regions</h2>
+    <div class="regions-description">
+        <div class="region-box">
+            <h3>Subarctic Region</h3>
+            <p><strong>Location:</strong> 40-50°N, 140-160°W</p>
+            <p>Characterized by strong halocline limiting communication with interior pycnocline</p>
+        </div>
+
+        <div class="region-box">
+            <h3>Subtropical Region</h3>
+            <p><strong>Location:</strong> 20-30°N, 130-150°W</p>
+            <p>Site of Eastern Subtropical Mode Water formation and tropical oxygen minimum zone boundary</p>
+        </div>
+    </div>
+</section>
+
+<section class="implications">
+    <h2>Implications</h2>
+    <p>
+        Differences in winter mixed layer depth among climate models have wide-ranging impacts on:
+    </p>
+    <ul>
+        <li><strong>Gas Exchange:</strong> Including CO₂ uptake and oceanic carbon storage</li>
+        <li><strong>Nutrient Supply:</strong> Affecting phytoplankton abundance and primary production</li>
+        <li><strong>Pycnocline Properties:</strong> Via subduction/obduction processes</li>
+        <li><strong>Climate Projections:</strong> 21st century stratification increases of 2-5 kg/m³ expected</li>
+        <li><strong>Oxygen Levels:</strong> MLD shoaling linked to subsurface oxygen decline</li>
+    </ul>
+</section>
+{% endblock %}

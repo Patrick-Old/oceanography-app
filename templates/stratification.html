@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Stratification Profiles{% endblock %}
+
+{% block content %}
+<h1>Ocean Stratification Analysis</h1>
+
+<section class="intro">
+    <p>
+        Upper ocean stratification, measured by buoyancy frequency <em>N</em>, controls the resistance
+        to vertical mixing. Examine how temperature and salinity profiles create density stratification
+        in the Eastern North Pacific regions.
+    </p>
+</section>
+
+<section class="region-selector">
+    <h2>Select Region</h2>
+    <div class="btn-group">
+        <button class="btn btn-primary" id="btn-subarctic" onclick="loadRegion('subarctic')">Subarctic (40-50°N)</button>
+        <button class="btn" id="btn-subtropical" onclick="loadRegion('subtropical')">Subtropical (20-30°N)</button>
+    </div>
+</section>
+
+<section class="visualization">
+    <div class="plot-container">
+        <h3>Salinity Profile</h3>
+        <div id="plot-salinity"></div>
+    </div>
+
+    <div class="plot-container">
+        <h3>Temperature Profile</h3>
+        <div id="plot-temperature"></div>
+    </div>
+
+    <div class="plot-container">
+        <h3>Buoyancy Frequency (N)</h3>
+        <div id="plot-buoyancy"></div>
+    </div>
+
+    <div class="plot-container">
+        <h3>Potential Density</h3>
+        <div id="plot-density"></div>
+    </div>
+</section>
+
+<section class="explanation">
+    <h2>Understanding Stratification</h2>
+
+    <div class="info-box">
+        <h3>Buoyancy Frequency</h3>
+        <p>
+            The buoyancy frequency <em>N</em> is calculated as:
+        </p>
+        <p class="equation">
+            N = √(-g/ρ × ∂ρ/∂z)
+        </p>
+        <p>
+            where <em>g</em> is gravitational acceleration, <em>ρ</em> is potential density,
+            and <em>z</em> is depth. Higher values indicate stronger stratification and greater
+            resistance to vertical mixing.
+        </p>
+    </div>
+
+    <div class="info-box">
+        <h3>Regional Differences</h3>
+        <p>
+            <strong>Subarctic:</strong> Strong halocline (salinity gradient) in upper 175m limits
+            communication with deeper ocean. Fresh surface water from precipitation and runoff.
+        </p>
+        <p>
+            <strong>Subtropical:</strong> Surface evaporation creates higher salinity. Thermocline
+            (temperature gradient) dominates stratification. Site of mode water formation.
+        </p>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let currentRegion = 'subarctic';
+
+function loadRegion(region) {
+    currentRegion = region;
+
+    // Update button states
+    document.getElementById('btn-subarctic').classList.toggle('btn-primary', region === 'subarctic');
+    document.getElementById('btn-subtropical').classList.toggle('btn-primary', region === 'subtropical');
+
+    // Fetch data
+    fetch(`/api/stratification/${region}`)
+        .then(response => response.json())
+        .then(data => {
+            plotProfiles(data);
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+function plotProfiles(data) {
+    // Salinity
+    const salinityTrace = {
+        x: data.salinity,
+        y: data.depths,
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'Salinity',
+        line: { color: 'blue', width: 2 }
+    };
+
+    const salinityLayout = {
+        xaxis: { title: 'Salinity (psu)' },
+        yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+        margin: { l: 60, r: 30, t: 30, b: 60 }
+    };
+
+    Plotly.newPlot('plot-salinity', [salinityTrace], salinityLayout);
+
+    // Temperature
+    const tempTrace = {
+        x: data.temperature,
+        y: data.depths,
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'Temperature',
+        line: { color: 'red', width: 2 }
+    };
+
+    const tempLayout = {
+        xaxis: { title: 'Temperature (°C)' },
+        yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+        margin: { l: 60, r: 30, t: 30, b: 60 }
+    };
+
+    Plotly.newPlot('plot-temperature', [tempTrace], tempLayout);
+
+    // Buoyancy frequency
+    const buoyancyTrace = {
+        x: data.buoyancy_frequency,
+        y: data.depths,
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'N',
+        line: { color: 'green', width: 2 }
+    };
+
+    const buoyancyLayout = {
+        xaxis: { title: 'Buoyancy Frequency N (s⁻¹)' },
+        yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+        margin: { l: 60, r: 30, t: 30, b: 60 }
+    };
+
+    Plotly.newPlot('plot-buoyancy', [buoyancyTrace], buoyancyLayout);
+
+    // Potential density
+    const densityTrace = {
+        x: data.potential_density,
+        y: data.depths,
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'ρθ',
+        line: { color: 'purple', width: 2 }
+    };
+
+    const densityLayout = {
+        xaxis: { title: 'Potential Density (kg/m³)' },
+        yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+        margin: { l: 60, r: 30, t: 30, b: 60 }
+    };
+
+    Plotly.newPlot('plot-density', [densityTrace], densityLayout);
+}
+
+// Load subarctic region by default
+window.onload = () => loadRegion('subarctic');
+</script>
+{% endblock %}

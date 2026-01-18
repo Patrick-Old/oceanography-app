@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}North Pacific Stratification Analysis{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title">North Pacific Stratification Analysis</h1>
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li><a href="{{ url_for('regions') }}">Regions</a></li>
+                <li><a href="{{ url_for('stratification') }}">Stratification</a></li>
+                <li><a href="{{ url_for('models') }}">CMIP5 Models</a></li>
+                <li><a href="{{ url_for('pwp_simulator') }}">PWP Simulator</a></li>
+                <li><a href="{{ url_for('comparison') }}">Comparison</a></li>
+                <li><a href="{{ url_for('methodology') }}">Methodology</a></li>
+                <li><a href="{{ url_for('data_sources') }}">Data Sources</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>Based on: Old, P., Hautala, S. L., & Thompson, L. (2019). Differences in eastern North Pacific stratification and their potential impact on the depth of winter mixing in CMIP5 models. <em>Geophysical Research Letters, 46</em>, 12,136-12,145.</p>
+        <p><a href="https://doi.org/10.1029/2019GL084316" target="_blank">https://doi.org/10.1029/2019GL084316</a></p>
+    </footer>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

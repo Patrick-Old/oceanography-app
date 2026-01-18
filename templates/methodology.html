@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Methodology{% endblock %}
+
+{% block content %}
+<h1>Research Methodology</h1>
+
+<section class="overview">
+    <h2>Approach Overview</h2>
+    <p>
+        This study isolates the impact of stratification differences on winter mixed layer depth
+        by using a one-dimensional mixed layer model (PWP) with common atmospheric forcing. This
+        eliminates differences in atmospheric forcing, boundary layer physics, and upper ocean
+        dynamics among models, allowing focus on the role of stratification.
+    </p>
+</section>
+
+<section class="data-sources">
+    <h2>Data Sources</h2>
+
+    <div class="info-box">
+        <h3>World Ocean Atlas 2013 v2 (WOA)</h3>
+        <p><strong>Period:</strong> 1955-2012 (six-decade average)</p>
+        <p><strong>Resolution:</strong> 1° spatial grid</p>
+        <p><strong>Variables:</strong> Temperature, salinity</p>
+        <p><strong>Usage:</strong> Observational reference for model validation</p>
+    </div>
+
+    <div class="info-box">
+        <h3>CMIP5 Historical Simulations</h3>
+        <p><strong>Models:</strong> 21 climate models from different institutions</p>
+        <p><strong>Period:</strong> 1950-2005</p>
+        <p><strong>Variables:</strong> Temperature, salinity, mixed layer depth</p>
+        <p><strong>Processing:</strong> Monthly climatologies created by temporal averaging</p>
+    </div>
+
+    <div class="info-box">
+        <h3>OAFlux Atmospheric Forcing</h3>
+        <p><strong>Source:</strong> NOAA Climate Observations and Monitoring Program</p>
+        <p><strong>Period:</strong> 1985-2009</p>
+        <p><strong>Variables:</strong> Heat flux, wind stress, evaporation</p>
+        <p><strong>Temporal Resolution:</strong> Daily (monthly for wind speed, linearly interpolated)</p>
+    </div>
+</section>
+
+<section class="pwp-model">
+    <h2>PWP Mixed Layer Model</h2>
+
+    <div class="info-box">
+        <h3>Model Description</h3>
+        <p>
+            The Price-Weller-Pinkel (PWP) model is a one-dimensional mixed layer model that
+            simulates upper ocean response to atmospheric forcing through:
+        </p>
+        <ul>
+            <li><strong>Wind-driven mixing:</strong> Shear instability from wind stress</li>
+            <li><strong>Convective adjustment:</strong> Buoyancy-driven overturning</li>
+            <li><strong>Richardson number criteria:</strong> Controls shear and bulk instabilities</li>
+        </ul>
+    </div>
+
+    <div class="info-box">
+        <h3>Simulation Setup</h3>
+        <p><strong>Initial Conditions:</strong> August temperature and salinity profiles</p>
+        <p><strong>Simulation Period:</strong> September 1 - March 31</p>
+        <p><strong>Time Step:</strong> 3 hours</p>
+        <p><strong>Heat Flux Correction:</strong></p>
+        <ul>
+            <li>Subarctic: 41.13 W/m² subtracted</li>
+            <li>Subtropical: 26.47 W/m² subtracted</li>
+            <li>Purpose: Balance annual heat budget (compensates for absence of lateral processes)</li>
+        </ul>
+    </div>
+
+    <div class="info-box">
+        <h3>MLD Definition</h3>
+        <p>
+            Mixed layer depth is defined as the depth where potential density exceeds the
+            surface value (at 6m) by <strong>0.125 kg/m³</strong>. This threshold criterion
+            provides a simple, consistent definition across all models and observations.
+        </p>
+    </div>
+</section>
+
+<section class="stratification">
+    <h2>Stratification Calculations</h2>
+
+    <div class="info-box">
+        <h3>Buoyancy Frequency</h3>
+        <p>Buoyancy frequency N is calculated as:</p>
+        <p class="equation">N = √(-g/ρ₀ × ∂ρ/∂z)</p>
+        <p>where:</p>
+        <ul>
+            <li>g = 9.81 m/s² (gravitational acceleration)</li>
+            <li>ρ₀ = reference density</li>
+            <li>ρ = potential density (EOS-80, referenced to sea surface)</li>
+            <li>z = depth (positive downward)</li>
+        </ul>
+        <p>
+            First-order finite differencing estimates N at midpoints between reported depths,
+            starting at 12m depth.
+        </p>
+    </div>
+
+    <div class="info-box">
+        <h3>Stratification Bias</h3>
+        <p>
+            Model stratification bias is defined as the difference between model and observational
+            buoyancy frequency, averaged over the upper 100m. This metric quantifies how well
+            models reproduce the observed resistance to vertical mixing.
+        </p>
+    </div>
+</section>
+
+<section class="wind-stress">
+    <h2>Wind Stress Calculation</h2>
+
+    <div class="info-box">
+        <h3>Bulk Formula</h3>
+        <p class="equation">τ = C<sub>D</sub> ρ<sub>air</sub> U₁₀²</p>
+        <p>where:</p>
+        <ul>
+            <li>U₁₀ = wind speed at 10m above sea surface</li>
+            <li>ρ<sub>air</sub> = 1.25 kg/m³</li>
+            <li>C<sub>D</sub> = drag coefficient (speed-dependent):</li>
+        </ul>
+        <p>Drag coefficient formulation (Large and Pond, 1981):</p>
+        <ul>
+            <li>4 m/s < U₁₀ < 11 m/s: C<sub>D</sub> = 1.2 × 10⁻³</li>
+            <li>11 m/s < U₁₀ < 25 m/s: C<sub>D</sub> = 10⁻³(0.49 + 0.065 U₁₀)</li>
+        </ul>
+    </div>
+</section>
+
+<section class="validation">
+    <h2>Model Validation</h2>
+
+    <div class="info-box">
+        <h3>PWP-MLD vs March MLD Correlation</h3>
+        <p>
+            The PWP-predicted March MLD correlates well with the actual March MLD from climate models:
+        </p>
+        <ul>
+            <li><strong>Subarctic region:</strong> 88% variance explained (R² = 0.88)</li>
+            <li><strong>Both regions combined:</strong> 51% variance explained (71% excluding outliers)</li>
+        </ul>
+        <p>
+            This strong correlation supports using the one-dimensional PWP model to quantify
+            stratification impacts, despite the presence of lateral processes in full climate models.
+        </p>
+    </div>
+
+    <div class="info-box">
+        <h3>Power Law Relationships</h3>
+        <p>
+            Models approximately follow theoretical power law relationships between stratification
+            (N) and mixing depth (H):
+        </p>
+        <ul>
+            <li>H ~ N<sup>-3/4</sup> for buoyancy-driven plumes (Turner, 1969)</li>
+            <li>H ~ N<sup>-2/3</sup> for shear-driven mixing (Manucharyan & Caulfield, 2015)</li>
+        </ul>
+        <p>
+            Both predict that weaker stratification leads to deeper mixing. Model spread
+            aligns with these theoretical curves, validating the approach.
+        </p>
+    </div>
+</section>
+
+<section class="limitations">
+    <h2>Limitations and Caveats</h2>
+
+    <div class="warning-box">
+        <h3>One-Dimensional Approximation</h3>
+        <p>
+            The PWP model cannot capture:
+        </p>
+        <ul>
+            <li>Lateral mean and eddy advection</li>
+            <li>Horizontal gradients in mixed layer properties</li>
+            <li>Effects of mesoscale eddies</li>
+            <li>Lateral induction terms in subduction</li>
+        </ul>
+        <p>
+            These processes contribute to the full MLD evolution but are secondary to
+            stratification in determining regional-scale winter mixing depth.
+        </p>
+    </div>
+
+    <div class="warning-box">
+        <h3>Regional Averaging</h3>
+        <p>
+            Spatial averaging over ~10° × 20° boxes smooths out smaller-scale features.
+            Local processes and gradients within regions are not resolved.
+        </p>
+    </div>
+</section>
+
+<section class="significance">
+    <h2>Scientific Significance</h2>
+
+    <div class="success-box">
+        <h3>Novel Contributions</h3>
+        <ul>
+            <li>Quantifies impact of stratification biases on winter MLD across 21 CMIP5 models</li>
+            <li>Isolates stratification effects from atmospheric forcing differences</li>
+            <li>Identifies stratification as key metric for model validation</li>
+            <li>Links surface biases to subsurface impacts via subduction</li>
+            <li>Provides process-based understanding of model-observation differences</li>
+        </ul>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}PWP Mixed Layer Model Simulator{% endblock %}
+
+{% block content %}
+<h1>Price-Weller-Pinkel Mixed Layer Model Simulator</h1>
+
+<section class="intro">
+    <p>
+        The PWP model (Price et al., 1986) is a one-dimensional mixed layer model that simulates
+        the evolution of ocean profiles under atmospheric forcing. This tool advances August
+        stratification profiles to March using observational atmospheric forcing.
+    </p>
+</section>
+
+<section class="simulator">
+    <div class="simulator-controls">
+        <h2>Initial Conditions</h2>
+
+        <div class="form-group">
+            <label for="region-select">Region:</label>
+            <select id="region-select">
+                <option value="subarctic">Subarctic (40-50°N, 140-160°W)</option>
+                <option value="subtropical">Subtropical (20-30°N, 130-150°W)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="profile-select">Initial Profile:</label>
+            <select id="profile-select">
+                <option value="WOA">WOA Observations</option>
+                <option value="NCC">NCC Model</option>
+                <option value="BNU">BNU Model</option>
+                <option value="MOHC">MOHC Model</option>
+            </select>
+        </div>
+
+        <button class="btn btn-primary" onclick="runSimulation()">Run Simulation</button>
+    </div>
+
+    <div class="results">
+        <div id="simulation-status"></div>
+
+        <div class="plot-container">
+            <h3>Mixed Layer Depth Evolution</h3>
+            <div id="plot-mld-evolution"></div>
+        </div>
+
+        <div class="plot-row">
+            <div class="plot-container">
+                <h3>Initial Density Profile</h3>
+                <div id="plot-initial-density"></div>
+            </div>
+
+            <div class="plot-container">
+                <h3>Final Density Profile (March)</h3>
+                <div id="plot-final-density"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="methodology">
+    <h2>PWP Model Details</h2>
+
+    <div class="info-box">
+        <h3>Simulation Period</h3>
+        <p>
+            Simulations run from September 1 to March 31, using daily atmospheric forcing from
+            the OAFlux climatology (1985-2009). A constant heat flux correction is applied to
+            balance the annual heat budget.
+        </p>
+        <ul>
+            <li>Subarctic heat flux correction: 41.13 W/m²</li>
+            <li>Subtropical heat flux correction: 26.47 W/m²</li>
+        </ul>
+    </div>
+
+    <div class="info-box">
+        <h3>MLD Criterion</h3>
+        <p>
+            Mixed layer depth is defined as the depth where potential density exceeds the
+            surface value (at 6m) by 0.125 kg/m³.
+        </p>
+    </div>
+
+    <div class="info-box">
+        <h3>Model Physics</h3>
+        <p>
+            The PWP model includes:
+        </p>
+        <ul>
+            <li>Wind-driven shear mixing</li>
+            <li>Convective adjustment</li>
+            <li>Gradient Richardson number criterion</li>
+            <li>Bulk Richardson number criterion</li>
+        </ul>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function runSimulation() {
+    const region = document.getElementById('region-select').value;
+    const profile = document.getElementById('profile-select').value;
+
+    document.getElementById('simulation-status').innerHTML = '<p>Running simulation...</p>';
+
+    try {
+        // First get the model data
+        const modelResponse = await fetch(`/api/models/${profile}`);
+        const modelData = await modelResponse.json();
+
+        if (!modelData.regions[region]) {
+            throw new Error('Region data not available for this model');
+        }
+
+        const regionData = modelData.regions[region];
+
+        // Run PWP simulation
+        const simResponse = await fetch('/api/pwp/simulate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                temperature_profile: regionData.temperature,
+                salinity_profile: regionData.salinity,
+                depths: [6, 12, 25, 50, 75, 100, 125, 150, 175, 200, 250],
+                region: region
+            })
+        });
+
+        const results = await simResponse.json();
+
+        if (results.success) {
+            displayResults(results, regionData, profile, region);
+        } else {
+            document.getElementById('simulation-status').innerHTML =
+                `<p class="error">Error: ${results.error}</p>`;
+        }
+    } catch (error) {
+        document.getElementById('simulation-status').innerHTML =
+            `<p class="error">Error: ${error.message}</p>`;
+    }
+}
+
+function displayResults(results, regionData, profileName, regionName) {
+    document.getElementById('simulation-status').innerHTML = `
+        <div class="success-box">
+            <h3>Simulation Complete</h3>
+            <p><strong>Profile:</strong> ${profileName}</p>
+            <p><strong>Region:</strong> ${regionName}</p>
+            <p><strong>Final PWP-MLD:</strong> ${results.pwp_mld.toFixed(1)} m</p>
+        </div>
+    `;
+
+    // Plot MLD evolution
+    const mldTrace = {
+        x: results.mld_evolution.days,
+        y: results.mld_evolution.mld,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'MLD',
+        line: { color: 'blue', width: 3 }
+    };
+
+    const mldLayout = {
+        xaxis: { title: 'Days since September 1' },
+        yaxis: { title: 'Mixed Layer Depth (m)', autorange: 'reversed' },
+        margin: { l: 60, r: 30, t: 30, b: 60 }
+    };
+
+    Plotly.newPlot('plot-mld-evolution', [mldTrace], mldLayout);
+
+    // Plot initial density
+    const depths = [6, 12, 25, 50, 75, 100, 125, 150, 175, 200, 250];
+
+    const initialTrace = {
+        x: regionData.potential_density,
+        y: depths,
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'August',
+        line: { color: 'orange', width: 2 }
+    };
+
+    const initialLayout = {
+        xaxis: { title: 'Potential Density (kg/m³)' },
+        yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+        margin: { l: 60, r: 30, t: 30, b: 60 }
+    };
+
+    Plotly.newPlot('plot-initial-density', [initialTrace], initialLayout);
+
+    // Plot final density
+    const finalTrace = {
+        x: results.final_density_profile,
+        y: depths,
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'March',
+        line: { color: 'purple', width: 2 }
+    };
+
+    // Add MLD line
+    const mldLine = {
+        x: [Math.min(...results.final_density_profile), Math.max(...results.final_density_profile)],
+        y: [results.pwp_mld, results.pwp_mld],
+        type: 'scatter',
+        mode: 'lines',
+        name: 'PWP-MLD',
+        line: { color: 'red', width: 2, dash: 'dash' }
+    };
+
+    const finalLayout = {
+        xaxis: { title: 'Potential Density (kg/m³)' },
+        yaxis: { title: 'Depth (m)', autorange: 'reversed' },
+        margin: { l: 60, r: 30, t: 30, b: 60 }
+    };
+
+    Plotly.newPlot('plot-final-density', [finalTrace, mldLine], finalLayout);
+}
+</script>
+{% endblock %}

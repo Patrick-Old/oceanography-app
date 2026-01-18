@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Regional Analysis{% endblock %}
+
+{% block content %}
+<h1>Eastern North Pacific Regions</h1>
+
+<section class="intro">
+    <p>
+        This study focuses on two regions in the eastern North Pacific with distinct oceanographic
+        characteristics. The eastern basin was chosen because currents are relatively weak, making
+        air-sea fluxes and upper ocean stratification the dominant controls for seasonal MLD evolution.
+    </p>
+</section>
+
+<section class="regions-overview">
+    <div class="regions-description">
+        <div class="region-box">
+            <h3>Eastern Subarctic Gyre</h3>
+            <p><strong>Location:</strong> {{ subarctic.definition.lat_range[0] }}-{{ subarctic.definition.lat_range[1] }}°N,
+               {{ subarctic.definition.lon_range[0] }}-{{ subarctic.definition.lon_range[1] }}°W</p>
+            <p><strong>Key Features:</strong></p>
+            <ul>
+                <li>Strong halocline limits depth of communication with interior pycnocline</li>
+                <li>Transitions from subduction in southeast to obduction in northwest</li>
+                <li>Obduction confined to north of 46°N</li>
+                <li>Surface warming and freshening observed (10-20 m/century MLD shoaling)</li>
+                <li>Linked to subsurface oxygen decline</li>
+            </ul>
+            <p><strong>Observed March MLD:</strong> {{ subarctic.observations.march_mld }} m</p>
+        </div>
+
+        <div class="region-box">
+            <h3>Eastern Subtropical Gyre</h3>
+            <p><strong>Location:</strong> {{ subtropical.definition.lat_range[0] }}-{{ subtropical.definition.lat_range[1] }}°N,
+               {{ subtropical.definition.lon_range[0] }}-{{ subtropical.definition.lon_range[1] }}°W</p>
+            <p><strong>Key Features:</strong></p>
+            <ul>
+                <li>Subducted waters form northwest boundary of tropical oxygen minimum zone</li>
+                <li>Local maximum in MLD related to Eastern Subtropical Mode Water formation</li>
+                <li>Temperature and salinity anomalies traced for years downstream along isopycnals</li>
+                <li>Characteristics influence large portion of subtropical pycnocline</li>
+                <li>Net evaporation creates surface salinity maximum</li>
+            </ul>
+            <p><strong>Observed March MLD:</strong> {{ subtropical.observations.march_mld }} m</p>
+        </div>
+    </div>
+</section>
+
+<section class="oceanographic-processes">
+    <h2>Key Oceanographic Processes</h2>
+
+    <div class="info-box">
+        <h3>Subduction and Obduction</h3>
+        <p>
+            <strong>Subduction:</strong> The process by which surface water sinks into the ocean interior,
+            transferring properties (temperature, salinity, oxygen, carbon) from the mixed layer to the
+            thermocline. Rate depends on mixed layer depth and its horizontal gradient.
+        </p>
+        <p>
+            <strong>Obduction:</strong> The reverse process where subsurface water rises into the mixed
+            layer. Occurs in parts of the subarctic region north of 46°N.
+        </p>
+    </div>
+
+    <div class="info-box">
+        <h3>Mode Water Formation</h3>
+        <p>
+            Eastern Subtropical Mode Water forms in the subtropical region through deep winter
+            convection. This water mass has relatively uniform properties and low stratification,
+            and occupies a significant volume of the subtropical thermocline.
+        </p>
+    </div>
+
+    <div class="info-box">
+        <h3>Stratification Controls</h3>
+        <p>
+            <strong>Subarctic:</strong> Halocline (salinity gradient) dominates stratification.
+            Fresh surface water from precipitation and runoff creates a strong density barrier.
+        </p>
+        <p>
+            <strong>Subtropical:</strong> Thermocline (temperature gradient) dominates. Surface
+            evaporation creates saltier surface water that weakens stratification, allowing
+            deeper mixing.
+        </p>
+    </div>
+</section>
+
+<section class="climate-impacts">
+    <h2>Climate Change Impacts</h2>
+
+    <div class="warning-box">
+        <h3>Projected 21st Century Changes</h3>
+        <p>
+            Climate model projections show increased upper ocean stratification globally, with
+            large impacts in the eastern North Pacific:
+        </p>
+        <ul>
+            <li>Density difference over upper 200m increases by 2-5 kg/m³</li>
+            <li>Expected to impact upper ocean food web via reduced nutrient flux</li>
+            <li>Subarctic: MLD shoaling at 10-20 m/century already observed</li>
+            <li>Subtropical: Complex response with potential MLD increase despite warming</li>
+        </ul>
+    </div>
+</section>
+
+<section class="data-links">
+    <h2>Explore Regional Data</h2>
+    <div class="btn-group">
+        <a href="{{ url_for('stratification') }}" class="btn">View Stratification Profiles</a>
+        <a href="{{ url_for('pwp_simulator') }}" class="btn">Run PWP Simulations</a>
+        <a href="{{ url_for('comparison') }}" class="btn">Model Comparisons</a>
+    </div>
+</section>
+
+{% endblock %}
