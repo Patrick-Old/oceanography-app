@@ -8,9 +8,10 @@ import numpy as np
 from models.oceanographic import OceanographicData, PWPModel
 from utils.calculations import calculate_buoyancy_frequency, calculate_mld
 import json
+import os
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'oceanography-research-2019'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-key-change-in-production')
 
 # Initialize data
 ocean_data = OceanographicData()
